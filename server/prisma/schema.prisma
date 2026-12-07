@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int              @id @default(autoincrement())
+  name      String           @db.VarChar(100)
+  email     String           @unique @db.VarChar(255)
+  password  String           @db.VarChar(255)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  readings  GlucoseReading[]
+
+  @@map("users")
+}
+
+model GlucoseReading {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  date      DateTime @db.Date
+  slot      String   @db.VarChar(30)
+  value     Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date, slot], map: "uq_user_date_slot")
+  @@index([userId, date], map: "idx_readings_user_date")
+  @@map("glucose_readings")
+}
