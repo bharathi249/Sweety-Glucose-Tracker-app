@@ -9,9 +9,14 @@ import reportRoutes from './routes/reportRoutes.js';
 
 const app = express();
 
+const allowedOrigins = [
+  'http://localhost:5173',
+  env.clientUrl,
+];
+
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: allowedOrigins,
     credentials: true,
   })
 );
